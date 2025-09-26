@@ -1,60 +1,52 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
-useEffect(() =>{ 
-  function aparecerPersonagem(id) {
-    fetch("https://rickandmortyapi.com/api/character/" + id)
-      .then(resposta => resposta.json())
+  const [id, setId] = useState(1);
+  const [personagem, setPersonagem] = useState(null);
+
+  useEffect(() => {
+    fetch(`https://rickandmortyapi.com/api/character/${id}`)
+      .then(res => res.json())
       .then(dados => {
-        return fetch(dados.episode[dados.episode.length - 1])
+        const ultimoEpUrl = dados.episode[dados.episode.length - 1];
+        fetch(ultimoEpUrl)
           .then(res => res.json())
           .then(ep => {
-            return {nome: dados.name,status: dados.status, especie: dados.species,genero: dados.gender,foto: dados.image,ultimoEp: ep.episode + " - " + ep.name
-            };
+            setPersonagem({
+              nome: dados.name,
+              status: dados.status,
+              especie: dados.species,
+              genero: dados.gender,
+              foto: dados.image,
+              ultimoEp: ep.episode + " - " + ep.name
+            });
           });
-      })
-      .then(personagem => setCharacter(personagem))
-      .catch(erro => console.log("Erro:", erro));
+      });
+  }, [id]);
+
+  function trocar() {
+    if (id < 826) {
+      setId(id + 1);
+    } else {
+      setId(1);
+    }
   }
-})
 
+  if (!personagem) return <p>Carregando...</p>;
 
-
-
-
-
-
-function proximoPersonagem() {
-if (count >= 826) {
-  setCount(1);
-}else {
-  setCount(count + 1);
-}
-}
-
-  return (      <div className="englobar">
-    <div className="title">
-      <h1>Personagem</h1>
+  return (
+    <div>
+      <h1>Rick and Morty</h1>
+      <img src={personagem.foto} alt={personagem.nome} />
+      <h2>{personagem.nome}</h2>
+      <p>Status: {personagem.status}</p>
+      <p>Espécie: {personagem.especie}</p>
+      <p>Gênero: {personagem.genero}</p>
+      <p>Último episódio: {personagem.ultimoEp}</p>
+      <button onClick={trocar}>Trocar de personagem</button>
     </div>
-    <div className="Container"> 
-    <div className="card">
-          <img className="card-img"
-            src="https://rickandmortyapi.com/api/character/avatar/227.jpeg"
-            alt="Personagem Exemplo"
-          />
-          <h2>Mitch</h2>
-          <p>Status: Vivo</p>
-          <p>Espécie: Humano</p>
-          <p>Gênero: Masculino</p>
-          <p>Último episódio que aparece: Episódio 10</p>
-        </div>
-        </div>
-        
-    <button onClick={proximoPersonagem}>proximo</button>
-    </div>
-  )
+  );
 }
 
 export default App;
